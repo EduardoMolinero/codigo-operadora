@@ -1,0 +1,10 @@
+{
+  "name": "Troca de código nos contatos",
+  "short_name": "Troca de código",
+  "description": "Substitui 015 por 021 nos telefones de um vCard localmente.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#f5f7fb",
+  "lang": "pt-BR"
+}

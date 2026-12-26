@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta name="description" content="Substitua o código 015 pelo 021 nos telefones de um arquivo de contatos, sem enviar seus dados para a internet." />
+    <title>Troca de código nos contatos</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Troca de código nos contatos">
+          <span class="brand-mark" aria-hidden="true">⇄</span>
+          <span>Troca de código</span>
+        </a>
+        <span class="privacy-pill"><span class="status-dot"></span>Processamento local</span>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="eyebrow">Assistente de contatos</div>
+          <h1 id="page-title">Atualize sua agenda com segurança.</h1>
+          <p class="hero-copy">
+            Troque o código de discagem antigo pelo novo em todos os telefones que realmente começam com ele.
+          </p>
+          <div class="conversion" aria-label="Conversão de 015 para 021">
+            <span class="code old-code">015</span>
+            <span class="conversion-arrow" aria-hidden="true">→</span>
+            <span class="code new-code">021</span>
+          </div>
+        </section>
+
+        <section class="notice privacy-notice" aria-label="Privacidade">
+          <span class="notice-icon" aria-hidden="true">▣</span>
+          <div>
+            <strong>Seus contatos não saem do aparelho</strong>
+            <p>O vCard é lido e alterado somente nesta página. Nenhum dado é enviado a um servidor.</p>
+          </div>
+        </section>
+
+        <section class="card import-card" aria-labelledby="import-title">
+          <div class="section-heading">
+            <div>
+              <div class="step-label">PASSO 1</div>
+              <h2 id="import-title">Selecione o arquivo de contatos</h2>
+              <p>Exporte sua agenda do iPhone como um arquivo <strong>.vcf</strong> e selecione-o aqui.</p>
+            </div>
+          </div>
+
+          <label class="drop-zone" id="drop-zone" for="vcard-input" tabindex="0">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <span class="drop-title">Toque para escolher o arquivo</span>
+            <span class="drop-subtitle">ou arraste um arquivo .vcf para cá</span>
+            <input id="vcard-input" type="file" accept=".vcf,text/vcard,text/x-vcard" />
+          </label>
+          <p class="file-error" id="file-error" role="alert" hidden></p>
+        </section>
+
+        <section class="results" id="results" aria-live="polite" hidden>
+          <section class="card summary-card" aria-labelledby="summary-title">
+            <div class="section-heading result-heading">
+              <div>
+                <div class="step-label success-label">ANÁLISE CONCLUÍDA</div>
+                <h2 id="summary-title">Pronto para revisar</h2>
+              </div>
+              <button class="text-button" id="reset-button" type="button">Escolher outro arquivo</button>
+            </div>
+
+            <div class="stats" id="stats"></div>
+          </section>
+
+          <section class="card preview-card" aria-labelledby="preview-title">
+            <div class="section-heading">
+              <div>
+                <div class="step-label">REVISÃO</div>
+                <h2 id="preview-title">Alterações encontradas</h2>
+                <p>Somente estes números serão modificados. Todos os outros dados permanecem no vCard.</p>
+              </div>
+            </div>
+            <div class="preview-list" id="preview-list"></div>
+            <p class="no-changes" id="no-changes" hidden>Nenhum telefone começa exatamente com 015. O arquivo original não foi alterado.</p>
+          </section>
+
+          <section class="card export-card" aria-labelledby="export-title">
+            <div class="export-icon" aria-hidden="true">✓</div>
+            <div class="export-content">
+              <div class="step-label">PASSO 2</div>
+              <h2 id="export-title">Salve o novo arquivo</h2>
+              <p>Exporte o vCard revisado e abra-o no app Contatos para concluir a atualização.</p>
+              <button class="primary-button" id="download-button" type="button">
+                <span aria-hidden="true">↓</span> Compartilhar / salvar vCard
+              </button>
+              <p class="download-status" id="download-status" role="status"></p>
+            </div>
+          </section>
+        </section>
+
+        <section class="how-it-works" aria-labelledby="how-title">
+          <div class="section-heading">
+            <div>
+              <div class="step-label">COMO FUNCIONA</div>
+              <h2 id="how-title">Precisão sem surpresas</h2>
+            </div>
+          </div>
+          <div class="rules">
+            <div class="rule"><span class="rule-number">01</span><p>Procura apenas propriedades de telefone (<code>TEL</code>).</p></div>
+            <div class="rule"><span class="rule-number">02</span><p>Substitui <strong>015</strong> somente quando são os três primeiros caracteres do telefone.</p></div>
+            <div class="rule"><span class="rule-number">03</span><p>Não apaga, duplica ou altera números sem esse prefixo, nomes, e-mails ou endereços.</p></div>
+          </div>
+        </section>
+
+        <aside class="limitation" aria-label="Limitação do iPhone">
+          <strong>Importante no iPhone</strong>
+          <p>O Safari não permite que um site edite a agenda diretamente. Por isso, o app cria um vCard revisado para você abrir no Contatos. Faça um backup antes de importar; dependendo da versão do iOS, pode ser necessário substituir os contatos originais manualmente para evitar duplicatas.</p>
+        </aside>
+      </main>
+
+      <footer>Seus dados ficam neste dispositivo · Sem cadastro · Sem rastreamento</footer>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
