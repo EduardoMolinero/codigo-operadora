@@ -50,10 +50,14 @@ button { cursor: pointer; }
 .hero h1 { max-width: 600px; margin: 13px auto 12px; font-size: clamp(31px, 6vw, 47px); line-height: 1.09; letter-spacing: -.045em; }
 .hero-copy { max-width: 500px; margin: 0 auto; color: var(--muted); font-size: 16px; line-height: 1.6; }
 .conversion { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 30px; }
-.code { min-width: 82px; padding: 12px 17px; border: 1px solid; border-radius: 13px; font-size: 21px; font-weight: 750; letter-spacing: .04em; }
+.code { display: flex; min-width: 100px; flex-direction: column; align-items: center; padding: 9px 13px 11px; border: 1px solid; border-radius: 13px; font-weight: 750; }
+.code-caption { margin-bottom: 3px; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.code-input { width: 76px; padding: 0; border: 0; outline: 0; color: inherit; background: transparent; text-align: center; font-size: 21px; font-weight: 750; letter-spacing: .04em; }
+.code-input:focus { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .old-code { color: var(--orange); border-color: #f2d3a9; background: var(--orange-soft); }
 .new-code { color: var(--blue-dark); border-color: #c9d5ff; background: var(--blue-soft); }
 .conversion-arrow { color: #93a0b7; font-size: 23px; }
+.code-error { margin: 11px 0 0; color: #ba3b46; font-size: 12px; font-weight: 650; }
 
 .notice, .limitation { display: flex; gap: 13px; border-radius: 16px; padding: 16px 18px; }
 .privacy-notice { margin-bottom: 20px; color: #226b52; border: 1px solid #c9eddd; background: var(--green-soft); }

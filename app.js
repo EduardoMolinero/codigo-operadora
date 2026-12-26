@@ -1,11 +1,15 @@
 (() => {
   'use strict';
 
-  const OLD_CODE = '015';
-  const NEW_CODE = '021';
+  const DEFAULT_OLD_CODE = '015';
+  const DEFAULT_NEW_CODE = '021';
   const input = document.querySelector('#vcard-input');
   const dropZone = document.querySelector('#drop-zone');
   const fileError = document.querySelector('#file-error');
+  const codeError = document.querySelector('#code-error');
+  const oldCodeInput = document.querySelector('#old-code-input');
+  const newCodeInput = document.querySelector('#new-code-input');
+  const conversion = document.querySelector('#conversion');
   const results = document.querySelector('#results');
   const stats = document.querySelector('#stats');
   const previewList = document.querySelector('#preview-list');
@@ -14,9 +18,17 @@
   const downloadStatus = document.querySelector('#download-status');
   const resetButton = document.querySelector('#reset-button');
   let output = null;
+  let selectedSource = null;
 
   input.addEventListener('change', () => {
     if (input.files && input.files[0]) processFile(input.files[0]);
+  });
+
+  [oldCodeInput, newCodeInput].forEach((codeInput) => {
+    codeInput.addEventListener('input', () => {
+      codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 3);
+      updateCodeSelection();
+    });
   });
 
   ['dragenter', 'dragover'].forEach((eventName) => {
@@ -57,26 +69,39 @@
 
     try {
       const text = await file.text();
-      const parsed = transformVCard(text);
+      selectedSource = { text, name: file.name };
+      analyzeCurrentSource();
+    } catch (error) {
+      showError('Não foi possível ler este arquivo. Tente exportar novamente os contatos como vCard.');
+    }
+  }
+
+  function analyzeCurrentSource(shouldScroll = true) {
+    const codes = getCodes();
+    if (!codes || !selectedSource) {
+      output = null;
+      results.hidden = true;
+      return;
+    }
+    const parsed = transformVCard(selectedSource.text, codes.oldCode, codes.newCode);
       if (!parsed.contactCount) {
         showError('Não encontramos nenhum contato vCard neste arquivo.');
         return;
       }
       output = {
         text: parsed.text,
-        sourceName: file.name,
+        sourceName: selectedSource.name,
+        oldCode: codes.oldCode,
+        newCode: codes.newCode,
         changedContacts: parsed.changedContacts,
         changedPhones: parsed.changedPhones,
         phoneCount: parsed.phoneCount,
         contactCount: parsed.contactCount
       };
-      renderResults();
-    } catch (error) {
-      showError('Não foi possível ler este arquivo. Tente exportar novamente os contatos como vCard.');
-    }
+      renderResults(shouldScroll);
   }
 
-  function transformVCard(source) {
+  function transformVCard(source, oldCode, newCode) {
     const cleanSource = source.replace(/^\uFEFF/, '');
     const newline = cleanSource.includes('\r\n') ? '\r\n' : '\n';
     const normalized = cleanSource.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
@@ -113,8 +138,8 @@
       if (telMatch) {
         phoneCount += 1;
         const value = telMatch[3];
-        if (value.startsWith(OLD_CODE)) {
-          const replacement = NEW_CODE + value.slice(OLD_CODE.length);
+        if (value.startsWith(oldCode)) {
+          const replacement = newCode + value.slice(oldCode.length);
           changedPhones += 1;
           if (activeContact) activeContact.changes.push({ oldValue: value, newValue: replacement });
           transformedLine = telMatch[1] + (telMatch[2] || '') + ':' + replacement;
@@ -140,7 +165,7 @@
     return value.replace(/\\n/gi, ' ').replace(/\\([,;:])/g, '$1').replace(/\\\\/g, '\\').trim();
   }
 
-  function renderResults() {
+  function renderResults(shouldScroll = true) {
     stats.innerHTML = [
       stat(output.contactCount, 'contatos lidos'),
       stat(output.phoneCount, 'telefones verificados'),
@@ -170,9 +195,10 @@
       previewList.appendChild(more);
     }
     previewList.hidden = output.changedPhones === 0;
+    noChanges.textContent = `Nenhum telefone começa exatamente com ${output.oldCode}. O arquivo original não foi alterado.`;
     noChanges.hidden = output.changedPhones !== 0;
     results.hidden = false;
-    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (shouldScroll) results.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function stat(value, label) {
@@ -181,13 +207,13 @@
 
   async function saveVCard() {
     if (!output) return;
-    const fileName = output.sourceName.replace(/\.vcf$/i, '') + '-codigo-021.vcf';
+    const fileName = output.sourceName.replace(/\.vcf$/i, '') + `-codigo-${output.newCode}.vcf`;
     const file = new File([output.text], fileName, { type: 'text/vcard;charset=utf-8' });
     downloadStatus.textContent = '';
 
     try {
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: fileName, text: 'Contatos com o código 015 substituído por 021.' });
+        await navigator.share({ files: [file], title: fileName, text: `Contatos com o código ${output.oldCode} substituído por ${output.newCode}.` });
         downloadStatus.textContent = 'Arquivo enviado para o destino escolhido.';
         return;
       }
@@ -208,9 +234,13 @@
 
   function resetApp() {
     input.value = '';
+    oldCodeInput.value = DEFAULT_OLD_CODE;
+    newCodeInput.value = DEFAULT_NEW_CODE;
+    selectedSource = null;
     output = null;
     results.hidden = true;
     clearError();
+    clearCodeError();
     downloadStatus.textContent = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -223,5 +253,34 @@
   function clearError() {
     fileError.textContent = '';
     fileError.hidden = true;
+  }
+
+  function getCodes() {
+    const oldCode = oldCodeInput.value;
+    const newCode = newCodeInput.value;
+    if (!/^\d{3}$/.test(oldCode) || !/^\d{3}$/.test(newCode) || oldCode === newCode) {
+      codeError.hidden = false;
+      return null;
+    }
+    clearCodeError();
+    return { oldCode, newCode };
+  }
+
+  function clearCodeError() {
+    codeError.hidden = true;
+  }
+
+  function updateCodeSelection() {
+    const codes = getCodes();
+    conversion.setAttribute('aria-label', `Conversão de ${oldCodeInput.value || 'código antigo'} para ${newCodeInput.value || 'código novo'}`);
+    if (!codes) {
+      output = null;
+      results.hidden = true;
+      return;
+    }
+    if (selectedSource) {
+      clearError();
+      analyzeCurrentSource(false);
+    }
   }
 })();
